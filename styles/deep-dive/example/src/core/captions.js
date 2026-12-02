@@ -14,6 +14,10 @@ function autoChunks(text) {
   return out.map((c) => { const k = c.reduce((b, w, j) => (w.replace(/[^\p{L}]/gu, '').length > c[b].replace(/[^\p{L}]/gu, '').length ? j : b), 0); return c.map((w, j) => (j === k ? '*' + w : w)).join(' '); });
 }
 
+// Latin names/words that follow each other (Bella DePaulo) stay ONE unit in an RTL caption, so their left-to-right order is not reversed
+const isLat = (s) => /[A-Za-z]/.test(s) && !/[\u0600-\u06FF]/.test(s);
+const mergeLatin = (ws) => { const out = []; for (const w of ws) { const l = out[out.length - 1]; if (l && isLat(l.txt) && isLat(w.txt)) { l.txt += ' ' + w.txt; l.hi = l.hi || w.hi; } else out.push({ ...w }); } return out; };
+
 export function buildCaptions(script) {
   caps = [];
   script.lines.forEach((ln, i) => {
@@ -28,7 +32,7 @@ export function buildCaptions(script) {
       let idx = j === 0 ? 0 : ws.findIndex((w, k) => k > from && first && (nm(w.w) === first || (first.length > 2 && nm(w.w).startsWith(first))));
       if (idx < 0) idx = Math.max(from + (j ? 1 : 0), Math.min(ws.length - 1, Math.round(acc * ws.length / N)));
       acc += counts[j]; from = idx;
-      caps.push({ line: i, s: ws[idx].s - 0.05, words: c.split(/\s+/).map((w) => ({ txt: w.replace('*', ''), hi: w.startsWith('*') })) });
+      caps.push({ line: i, s: ws[idx].s - 0.05, words: mergeLatin(c.split(/\s+/).map((w) => ({ txt: w.replace('*', ''), hi: w.startsWith('*') }))) });
     });
   });
   caps.forEach((c, k) => {
