@@ -15,7 +15,7 @@ function autoChunks(text) {
   return out.map((c) => { const k = c.reduce((b, w, j) => (w.replace(/[^\p{L}]/gu, '').length > c[b].replace(/[^\p{L}]/gu, '').length ? j : b), 0); return c.map((w, j) => (j === k ? '*' + w : w)).join(' '); });
 }
 
-// Latin names/words that follow each other (Bella DePaulo) stay ONE unit in an RTL caption, so their left-to-right order is not reversed
+// Latin names/words that follow each other (e.g. two Latin names in a row) stay ONE unit in an RTL caption, so their left-to-right order is not reversed
 const isLat = (s) => /[A-Za-z]/.test(s) && !/[\u0600-\u06FF]/.test(s);
 const mergeLatin = (ws) => { const out = []; for (const w of ws) { const l = out[out.length - 1]; if (l && isLat(l.txt) && isLat(w.txt)) { l.txt += ' ' + w.txt; l.hi = l.hi || w.hi; } else out.push({ ...w }); } return out; };
 
